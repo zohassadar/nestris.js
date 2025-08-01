@@ -2980,8 +2980,10 @@ playState_updateGameOverCurtain:
         lda     curtainRow
         cmp     #$14
         beq     @curtainFinished
-        lda     frameCounter
-        and     #$03
+        jmp @curtainFinished
+        nop
+        ;lda     frameCounter
+        ;and     #$03
 .endif
         bne     @ret
         ldx     curtainRow
@@ -3033,8 +3035,10 @@ playState_updateGameOverCurtain:
         lda     numberOfPlayers
         cmp     #$02
         beq     @exitGame
-        lda     player1_score+2
-        cmp     #$03
+        jmp     @checkForStartButton
+        nop
+        ; lda     player1_score+2
+        ; cmp     #$03
         bcc     @checkForStartButton
         lda     #ENDING_SLEEP_TIME_1
         jsr     sleep_for_a_vblanks
@@ -3448,7 +3452,10 @@ gameModeState_handleGameOver:
         lda     numberOfPlayers
         cmp     #$01
         bne     @resetGameState
-        jsr     handleHighScoreIfNecessary
+        nop
+        nop
+        nop
+        ;jsr     handleHighScoreIfNecessary
 @resetGameState:
         lda     #$01
         sta     player1_playState
@@ -3464,7 +3471,7 @@ gameModeState_handleGameOver:
         sta     player1_playState
         sta     player2_playState
         jsr     updateAudioWaitForNmiAndResetOamStaging
-        lda     #$03
+        lda     #$04
         sta     gameMode
         rts
 
