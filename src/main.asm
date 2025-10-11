@@ -1407,7 +1407,7 @@ shift_tetrimino:
         bne     shift_ret
         lda     newlyPressedButtons
         and     #BUTTON_LEFT+BUTTON_RIGHT
-        bne     @resetAutorepeatX
+        bne     resetAutorepeatX
         lda     heldButtons
         and     #BUTTON_LEFT+BUTTON_RIGHT
         beq     shift_ret
@@ -1416,11 +1416,13 @@ shift_tetrimino:
         lda     autorepeatX
         cmp     #$01
         bpl     shift_ret
+zeroDas:
         lda     anydasARRValue
         sta     autorepeatX
         jmp     checkFor0Arr
-@resetAutorepeatX:
-        lda     anydasDASValue
+resetAutorepeatX:
+        jmp     checkFor0Das
+        nop
 .else
         inc     autorepeatX
         lda     autorepeatX
@@ -1429,10 +1431,10 @@ shift_tetrimino:
         lda     #DAS_DELAY
         sta     autorepeatX
         jmp     buttonHeldDown
-@resetAutorepeatX:
+resetAutorepeatX:
         lda     #$00
-.endif
         sta     autorepeatX
+.endif
 buttonHeldDown:
         lda     heldButtons
         and     #BUTTON_RIGHT

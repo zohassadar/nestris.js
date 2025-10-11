@@ -449,3 +449,11 @@ longerByteToBCDTable: ; original goes to 49
         .byte   $82,$83,$84,$85,$86,$87,$88,$89
         .byte   $90,$91,$92,$93,$94,$95,$96,$97
         .byte   $98,$99
+
+checkFor0Das:
+        lda anydasDASValue
+        bne @storeAutoRepeatX
+        jmp zeroDas
+@storeAutoRepeatX:
+        sta autorepeatX
+        jmp buttonHeldDown
