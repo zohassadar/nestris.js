@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -160,7 +162,7 @@ console.time('assemble');
 tetrisAsm = path.join(srcDir, 'tetris.asm');
 tetrisCfg = path.join(srcDir, 'tetris.nes.cfg');
 
-exec(`${ca65bin}${flags} -g ${tetrisAsm} -o ${output}.o`);
+exec(`${ca65bin}${flags} -g ${tetrisAsm} -l ${output}.lst -o ${output}.o`);
 
 console.timeEnd('assemble');
 
@@ -198,8 +200,14 @@ function hashFile(filename, sha1file) {
 }
 
 // replace only last instance of build (otherwise breaks if build is part of path)
-hashFile(`${output}.nes`, `${output.replace(/(build)(?!.*\1)/, 'sha1files')}.sha1`);
+hashFile(
+    `${output}.nes`,
+    `${output.replace(/(build)(?!.*\1)/, 'sha1files')}.sha1`,
+);
 
 console.log();
+
+process.env['OUTPUT'] = output;
+require('./tools/disasm');
 
 console.timeEnd('build');
