@@ -23,6 +23,7 @@ if (args.includes('-h')) {
     -p  build PAL version
     -n  build NWC1990 version
     -a  build AnyDAS hack
+    -3  build cnrom
     -c  rebuild chr
     -w  force WASM compiler
     -h  you are here
@@ -102,6 +103,11 @@ if (args.includes('-a')) {
     console.log('building AnyDAS hack');
     compileFlags.push('-D', 'ANYDAS=1');
     output = 'tetris-anydas';
+}
+
+if (args.includes('-3')) {
+    console.log('building CNROM mapper');
+    compileFlags.push('-D', 'CNROM=1');
 }
 
 output = path.join(buildDir, output);

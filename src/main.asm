@@ -291,10 +291,11 @@ gameMode_legalScreen:
 .else
         jsr     updateAudioWaitForNmiAndDisablePpuRendering
         jsr     disableNmi
-        lda     #CHR_TITLE_MENU
-        jsr     changeCHRBank0
-        lda     #CHR_TITLE_MENU
-        jsr     changeCHRBank1
+.if CNROM = 1
+        cnromBank CNROM_BANK0,CNROM_BG0,CNROM_SPRITE0
+.else
+        mmc1Bank CHR_TITLE_MENU
+.endif
         jsr     bulkCopyToPpu
         .addr   legal_screen_palette
         jsr     bulkCopyToPpu
@@ -333,15 +334,16 @@ gameMode_titleScreen:
         sta     displayNextPiece
         jsr     updateAudioWaitForNmiAndDisablePpuRendering
         jsr     disableNmi
-.if NWC = 1
+.if CNROM = 1
+        cnromBank CNROM_BANK0,CNROM_BG0,CNROM_SPRITE0
+.else
+    .if NWC = 1
         lda     #$80
         sta     PPUCTRL
         sta     currentPpuCtrl
-.else
-        lda     #CHR_TITLE_MENU
-        jsr     changeCHRBank0
-        lda     #CHR_TITLE_MENU
-        jsr     changeCHRBank1
+    .else
+        mmc1Bank CHR_TITLE_MENU
+    .endif
 .endif
         jsr     bulkCopyToPpu
         .addr   menu_palette
@@ -429,10 +431,16 @@ render_mode_legal_and_title_screens:
         rts
 
 gameMode_gameTypeMenu:
-.if NWC <> 1
-        inc     initRam
-        lda     #MMC1_4KCHR_32KPRG_H_MIRROR
-        jsr     setMMC1Control
+.if CNROM = 1
+    .repeat 8
+            nop
+    .endrepeat
+.else
+    .if NWC <> 1
+            inc     initRam
+            lda     #MMC1_4KCHR_32KPRG_H_MIRROR
+            jsr     setMMC1Control
+    .endif
 .endif
         lda     #$01
         sta     renderMode
@@ -443,10 +451,11 @@ gameMode_gameTypeMenu:
         .addr   menu_palette
         jsr     bulkCopyToPpu
         .addr   game_type_menu_nametable
-        lda     #CHR_TITLE_MENU
-        jsr     changeCHRBank0
-        lda     #CHR_TITLE_MENU
-        jsr     changeCHRBank1
+.if CNROM = 1
+        cnromBank CNROM_BANK0,CNROM_BG0,CNROM_SPRITE0
+.else
+        mmc1Bank CHR_TITLE_MENU
+.endif
         jsr     waitForVBlankAndEnableNmi
         jsr     updateAudioWaitForNmiAndResetOamStaging
         jsr     updateAudioWaitForNmiAndEnablePpuRendering
@@ -575,21 +584,28 @@ L830B:  lda     #$FF
 .endif
 
 gameMode_levelMenu:
-.if NWC <> 1
+.if CNROM = 1
+    .repeat 11
+        nop
+    .endrepeat
+.else
+    .if NWC <> 1
         inc     initRam
         lda     #MMC1_4KCHR_32KPRG_H_MIRROR
         jsr     setMMC1Control
         jsr     updateAudio2
+    .endif
 .endif
         lda     #$01
         sta     renderMode
 .if NWC <> 1
         jsr     updateAudioWaitForNmiAndDisablePpuRendering
         jsr     disableNmi
-        lda     #CHR_TITLE_MENU
-        jsr     changeCHRBank0
-        lda     #CHR_TITLE_MENU
-        jsr     changeCHRBank1
+.if CNROM = 1
+        cnromBank CNROM_BANK0,CNROM_BG0,CNROM_SPRITE0
+.else
+        mmc1Bank CHR_TITLE_MENU
+.endif
         jsr     bulkCopyToPpu
         .addr   menu_palette
         jsr     bulkCopyToPpu
@@ -883,10 +899,11 @@ gameModeState_initGameBackground:
         sta     PPUCTRL
         sta     currentPpuCtrl
 .endif
-        lda     #CHR_GAME
-        jsr     changeCHRBank0
-        lda     #CHR_GAME
-        jsr     changeCHRBank1
+.if CNROM = 1
+        cnromBank CNROM_BANK1,CNROM_BG1,CNROM_SPRITE1
+.else
+        mmc1Bank CHR_GAME
+.endif
         jsr     bulkCopyToPpu
         .addr   game_palette
         jsr     bulkCopyToPpu
@@ -1225,10 +1242,11 @@ rngTable:
         .byte   tileEmpty,tile1,tileEmpty,tile2
         .byte   tile3,tile3,tileEmpty,tileEmpty
 gameModeState_updateCountersAndNonPlayerState:
-        lda     #CHR_GAME
-        jsr     changeCHRBank0
-        lda     #CHR_GAME
-        jsr     changeCHRBank1
+.if CNROM = 1
+        cnromBank CNROM_BANK1,CNROM_BG1,CNROM_SPRITE1
+.else
+        mmc1Bank CHR_GAME
+.endif
         lda     #$00
         sta     oamStagingLength
         inc     player1_fallTimer
@@ -2492,12 +2510,21 @@ render_mode_play_and_demo:
         sta     soundEffectSlot1Init
 @setPaletteColor:
         stx     PPUDATA
+.if CNROM = 1
+        nop
+        lda     currentPpuCtrl
+        sta     PPUCTRL
+        ldy     #$00
+        sty     PPUSCROLL
+        sty     PPUSCROLL
+.else
         ldy     #$00
         sty     ppuScrollX
         sty     PPUSCROLL
         ldy     #$00
         sty     ppuScrollY
         sty     PPUSCROLL
+.endif
         rts
 
 pieceToPpuStatAddr:
@@ -3709,27 +3736,42 @@ endingAnimationB:
         cmp     #$09
         bne     @checkPenguinOrOstrichEnding
         ; castle ending for level 9/19
-        lda     #CHR_TYPEB_ENDING
-        jsr     changeCHRBank0
-        lda     #CHR_TYPEB_ENDING
-        jsr     changeCHRBank1
+.if CNROM = 1
+        cnromBank CNROM_BANK0,CNROM_BG1,CNROM_SPRITE1
+.else
+        mmc1Bank CHR_TYPEB_ENDING
+.endif
         jsr     bulkCopyToPpu
         .addr   type_b_lvl9_ending_nametable
         jmp     @startAnimation
 
 @checkPenguinOrOstrichEnding:
+.if CNROM = 1
+        ldx #CNROM_SPRITE1
+.else
         ldx     #CHR_GAME
+.endif
         lda     levelNumber
         cmp     #$02    ; Penguin ending for level 2/12
         beq     @normalEnding
         cmp     #$06    ; Ostrich for 6/16
         beq     @normalEnding
+.if CNROM = 1
+        ldx     #CNROM_SPRITE0
+@normalEnding:
+        nop
+        nop
+        lda     #CNROM_BANK1
+        ldy     #CNROM_BG0
+        jsr     changeCHRBankSetPatternBits
+.else
         ldx     #CHR_TYPEA_ENDING
 @normalEnding:
         txa
         jsr     changeCHRBank0
         lda     #CHR_TYPEA_ENDING
         jsr     changeCHRBank1
+.endif
         jsr     bulkCopyToPpu
         .addr   type_b_ending_nametable
 @startAnimation:
@@ -4193,23 +4235,30 @@ highScoreIndexToHighScoreNamesOffset:
 highScoreIndexToHighScoreScoresOffset:
         .byte   $00,$03,$06,$09,$0C,$0F,$12,$15
 highScoreEntryScreen:
-        inc     initRam
-.if NWC = 1
-        lda     #$00
+.if CNROM = 1
+    .repeat 8
+        nop
+    .endrepeat
 .else
+        inc     initRam
+    .if NWC = 1
+        lda     #$00
+    .else
         lda     #MMC1_4KCHR_32KPRG_H_MIRROR
-.endif
+    .endif
         jsr     setMMC1Control
+.endif
         lda     #$09
         jsr     setMusicTrack
         lda     #$02
         sta     renderMode
         jsr     updateAudioWaitForNmiAndDisablePpuRendering
         jsr     disableNmi
-        lda     #CHR_TITLE_MENU
-        jsr     changeCHRBank0
-        lda     #CHR_TITLE_MENU
-        jsr     changeCHRBank1
+.if CNROM = 1
+        cnromBank CNROM_BANK0,CNROM_BG0,CNROM_SPRITE0
+.else
+        mmc1Bank CHR_TITLE_MENU
+.endif
         jsr     bulkCopyToPpu
         .addr   menu_palette
         jsr     bulkCopyToPpu
@@ -5116,10 +5165,11 @@ unreferenced_data6:
 endingAnimationA:
         jsr     updateAudioWaitForNmiAndDisablePpuRendering
         jsr     disableNmi
-        lda     #CHR_TYPEA_ENDING
-        jsr     changeCHRBank0
-        lda     #CHR_TYPEA_ENDING
-        jsr     changeCHRBank1
+.if CNROM = 1
+        cnromBank CNROM_BANK1,CNROM_BG0,CNROM_SPRITE0
+.else
+        mmc1Bank CHR_TYPEA_ENDING
+.endif
         jsr     bulkCopyToPpu
         .addr   type_a_ending_nametable
         jsr     bulkCopyToPpu
@@ -5622,6 +5672,8 @@ switch_s_plus_2a:
         stx     tmp1
         jmp     (tmp1)
 
+; unused
+
 .if NWC <> 1
         sei
 .endif
@@ -5631,12 +5683,40 @@ switch_s_plus_2a:
 .else
         lda     #$1A
 .endif
+.if CNROM = 1
+        nop
+        nop
+        nop
+.else
         jsr     setMMC1Control
+.endif
         rts
 
         rts
 
-setMMC1Control:
+.if CNROM = 1
+    changeCHRBankSetPatternBits:
+        pha
+        stx generalCounter  ; sprite pattern table address
+        tya                 ; bg pattern table address
+        ora generalCounter
+        sta generalCounter
+        lda currentPpuCtrl
+        and #%11100111
+        ora generalCounter
+        sta currentPpuCtrl
+        sta PPUCTRL
+        pla                 ; cnrom bank
+        tax
+        sta chrBankTable,x
+        rts
+    chrBankTable:
+        .byte   $00,$01
+        .repeat 53
+        nop
+        .endrepeat
+.else
+    setMMC1Control:
         sta     MMC1_Control
         lsr     a
         sta     MMC1_Control
@@ -5648,50 +5728,51 @@ setMMC1Control:
         sta     MMC1_Control
         rts
 
-changeCHRBank0:
-.if NWC = 1
+    changeCHRBank0:
+    .if NWC = 1
+        rts
+    .endif
+        sta     MMC1_CHR0
+        lsr     a
+        sta     MMC1_CHR0
+        lsr     a
+        sta     MMC1_CHR0
+        lsr     a
+        sta     MMC1_CHR0
+        lsr     a
+        sta     MMC1_CHR0
+        rts
+
+    changeCHRBank1:
+    .if NWC = 1
+        rts
+    .endif
+        sta     MMC1_CHR1
+        lsr     a
+        sta     MMC1_CHR1
+        lsr     a
+        sta     MMC1_CHR1
+        lsr     a
+        sta     MMC1_CHR1
+        lsr     a
+        sta     MMC1_CHR1
+        rts
+
+    changePRGBank:
+    .if NWC = 1
+        rts
+    .endif
+        sta     MMC1_PRG
+        lsr     a
+        sta     MMC1_PRG
+        lsr     a
+        sta     MMC1_PRG
+        lsr     a
+        sta     MMC1_PRG
+        lsr     a
+        sta     MMC1_PRG
         rts
 .endif
-        sta     MMC1_CHR0
-        lsr     a
-        sta     MMC1_CHR0
-        lsr     a
-        sta     MMC1_CHR0
-        lsr     a
-        sta     MMC1_CHR0
-        lsr     a
-        sta     MMC1_CHR0
-        rts
-
-changeCHRBank1:
-.if NWC = 1
-        rts
-.endif
-        sta     MMC1_CHR1
-        lsr     a
-        sta     MMC1_CHR1
-        lsr     a
-        sta     MMC1_CHR1
-        lsr     a
-        sta     MMC1_CHR1
-        lsr     a
-        sta     MMC1_CHR1
-        rts
-
-changePRGBank:
-.if NWC = 1
-        rts
-.endif
-        sta     MMC1_PRG
-        lsr     a
-        sta     MMC1_PRG
-        lsr     a
-        sta     MMC1_PRG
-        lsr     a
-        sta     MMC1_PRG
-        lsr     a
-        sta     MMC1_PRG
-        rts
 
 game_palette:
         .byte   $3F,$00,$20,$0F,$30,$12,$16,$0F
@@ -5846,23 +5927,28 @@ reset:
         bpl     @vsyncWait2
         dex
         txs
-.if NWC = 1
-        lda     #$00
+
+.if CNROM = 1
+        cnromBank CNROM_BANK0,CNROM_BG0,CNROM_SPRITE0
+    .repeat 13
+        nop
+    .endrepeat
 .else
+    .if NWC = 1
+        lda     #$00
+    .else
         inc     reset
         lda     #MMC1_4KCHR_32KPRG_H_MIRROR
-.endif
+    .endif
         jsr     setMMC1Control
-        lda     #CHR_TITLE_MENU
-        jsr     changeCHRBank0
-        lda     #CHR_TITLE_MENU
-        jsr     changeCHRBank1
-.if NWC = 1
+        mmc1Bank CHR_TITLE_MENU
+    .if NWC = 1
         lda     #$00
-.else
+    .else
         lda     #PRG_32K_BANK
-.endif
+    .endif
         jsr     changePRGBank
+.endif
 .if ANYDAS = 1
         jmp     validateSRAMThenInitRam
 .else

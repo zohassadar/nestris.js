@@ -1,3 +1,7 @@
+.ifndef CNROM
+CNROM = 0
+.endif
+
 PPUCTRL         := $2000
 PPUMASK         := $2001
 PPUSTATUS       := $2002
@@ -33,6 +37,35 @@ MMC1_Control    := $9FFF
 MMC1_CHR0       := $BFFF
 MMC1_CHR1       := $DFFF
 MMC1_PRG        := $FFF0
+
+
+; https://www.nesdev.org/wiki/CNROM
+; 2 8k banks, each with two tilesets
+CNROM_BANK0 := $00
+CNROM_BANK1 := $01
+
+; PPU Background tileset
+CNROM_BG0 := $00
+CNROM_BG1 := $10
+
+; PPU OAM tileset
+CNROM_SPRITE0 := $00
+CNROM_SPRITE1 := $08
+
+.macro cnromBank bank,bg,sprite
+    nop
+    lda #bank
+    ldy #bg
+    ldx #sprite
+    jsr changeCHRBankSetPatternBits
+.endmacro
+
+.macro mmc1Bank bank
+    lda     #bank
+    jsr     changeCHRBank0
+    lda     #bank
+    jsr     changeCHRBank1
+.endmacro
 
 LFFFF := $FFFF
 

@@ -8,7 +8,11 @@
 ; This iNES header is from Brad Smith (rainwarrior)
 ; https://github.com/bbbradsmith/NES-ca65-example
 
-INES_MAPPER = 1 ; 0 = NROM
+.if CNROM = 1
+    INES_MAPPER = 3
+.else
+    INES_MAPPER = 1 ; 0 = NROM
+.endif
 INES_MIRROR = 0 ; 0 = horizontal mirroring, 1 = vertical mirroring
 .if ANYDAS = 1
 INES_SRAM = 1
